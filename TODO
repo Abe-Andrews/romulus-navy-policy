@@ -1,0 +1,29 @@
+TODO
+
+Server Side
+- Deploy to Github
+- ADD BACK LOGGING
+- Set up Docker Containers
+- Customer Overview with Password Protection
+- Official Login Credentials
+- Redis for rate limiting
+
+Back End
+- Changing document type wipes current screen
+- Tailored System Prompts for Each PDF
+- Message limit should apply per message. Or Increase a lot
+
+Front End
+- Multi selection of PDFs
+- Show Sources Via Hyperlink (EXACT PAGE)
+- Multiple References in the same query if used.
+- AI Warning
+- Copy button bugs
+
+Misc
+- Get romulus.ai Domain - maybe also romulus.com to redirect
+- Design professional site
+- Set up abe@romulus.ai email
+- Get LLC for romulus ai
+- Set up spreadsheet for tracking costs
+- Develop initial pricing model

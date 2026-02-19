@@ -1,0 +1,21 @@
+# Python temporary files
+__pycache__/
+*.pyc
+
+# Environment variables (CRITICAL: Contains your API_KEY)
+.env
+
+# Database files (ChromaDB creates these)
+chroma_db/
+chat_logs.jsonl
+
+# Virtual Environment (if you use one)
+venv/
+.venv/
+env/
+
+# Mac system files (if you are on a Mac)
+.DS_Store
+
+# Random txt
+TODO.txt

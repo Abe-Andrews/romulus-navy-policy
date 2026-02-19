@@ -1,0 +1,861 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ config.PAGE_TITLE }}</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    <style>
+        /* --- CSS VARIABLES --- */
+        :root {
+            --primary-color: {{ config.PRIMARY_COLOR }}; 
+            --secondary-color: {{ config.SECONDARY_COLOR }};
+            --user-msg-bg: {{ config.USER_MSG_BG }};
+            --bot-msg-bg: {{ config.BOT_MSG_BG }};
+            --sidebar-width: 280px;
+            --shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        /* --- BODY --- */
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #eef2f5; 
+            height: 100vh;
+            width: 100vw;
+            display: flex; /* Flex layout to place sidebar next to content */
+            overflow: hidden; /* Prevent body scroll */
+        }
+
+        /* --- SIDEBAR (Left Panel) --- */
+        .sidebar {
+            width: var(--sidebar-width);
+            height: 100vh;
+            background-color: #ffffff;
+            border-right: 1px solid #ddd;
+            display: flex;
+            flex-direction: column;
+            flex-shrink: 0; 
+            position: relative; 
+            z-index: 200; 
+            margin-left: -280px; 
+            transition: margin-left 0.3s ease; 
+        }
+        
+        /* State: Open (Slides into view) */
+        .sidebar.open { 
+            margin-left: 0;
+        }
+
+        .sidebar-header {
+            padding: 20px;
+            border-bottom: 1px solid #eee;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: var(--primary-color);
+            color: white;
+        }
+
+        .sidebar-content {
+            flex: 1;
+            overflow-y: auto;
+            padding: 20px;
+        }
+
+        /* --- SIDEBAR FOOTER (NEW) --- */
+        .sidebar-footer {
+            padding: 20px;
+            border-top: 1px solid #eee;
+            background-color: #f9fafb;
+        }
+
+        .sidebar-download-btn {
+            width: 100%;
+            background-color: white;
+            border: 1px solid #ddd;
+            color: #333;
+            padding: 10px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            transition: all 0.2s;
+            font-weight: 500;
+        }
+
+        .sidebar-download-btn:hover {
+            background-color: #f0f0f0;
+            border-color: #ccc;
+            color: var(--primary-color);
+        }
+
+        /* --- CONTENT WRAPPER (Right Side) --- */
+        .content-wrapper {
+            flex: 1;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+            transition: all 0.3s ease;
+        }
+
+        /* --- MAIN APP CARD --- */
+        .app-layout {
+            width: 100%;
+            max-width: 1000px;
+            height: 90vh;
+            background: white;
+            border-radius: 16px;
+            box-shadow: var(--shadow);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            position: relative;
+            margin: 0 20px; /* Spacing from edges */
+        }
+
+        /* --- FOLDER & FILE STYLING --- */
+        .category-group { margin-bottom: 10px; }
+        
+        .category-header {
+            display: flex;
+            align-items: center;
+            padding: 6px 4px;
+            cursor: pointer;
+            border-radius: 6px;
+            transition: background 0.2s;
+            user-select: none;
+        }
+        .category-header:hover { background-color: #f3f4f6; }
+
+        .category-checkbox {
+            margin-right: 10px;
+            accent-color: var(--primary-color);
+            width: 16px; height: 16px;
+            cursor: pointer;
+        }
+
+        .category-title {
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: #444;
+            flex: 1;
+        }
+
+        .arrow-icon {
+            font-size: 0.7rem;
+            color: #888;
+            transition: transform 0.2s ease;
+            margin-left: 8px;
+        }
+        .arrow-icon.collapsed { transform: rotate(-90deg); }
+
+        .file-list-container {
+            padding-left: 28px; 
+            margin-top: 4px;
+            display: block; 
+        }
+        .file-list-container.hidden { display: none; }
+
+        /* File Items */
+        .file-item {
+            display: flex;
+            align-items: center;
+            padding: 6px 0;
+            cursor: pointer;
+            font-size: 0.9rem;
+            color: #555;
+            transition: color 0.2s;
+        }
+        
+        .file-item input {
+            margin-right: 10px;
+            accent-color: var(--primary-color);
+            width: 15px; height: 15px;
+            cursor: pointer;
+        }
+
+        .file-item:hover { color: var(--primary-color); }
+        .file-item span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+        /* --- MAIN CHAT AREA --- */
+        .main-content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+            background: white;
+            width: 100%;
+        }
+
+        /* --- HEADER --- */
+        .header {
+            background-color: var(--primary-color);
+            color: white;
+            padding: 15px 20px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            z-index: 10;
+        }
+
+        .toggle-btn {
+            background: rgba(255,255,255,0.2);
+            border: none;
+            color: white;
+            padding: 8px 12px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .toggle-btn:hover { background: rgba(255,255,255,0.3); }
+
+        .header-logo { 
+            height: 36px; 
+            width: auto; 
+            object-fit: contain;
+        }
+        .header h1 { font-size: 1.1rem; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;}
+        
+        .actions-container { margin-left: auto; display: flex; gap: 10px; }
+
+        .new-chat-btn {
+            background-color: rgba(255, 255, 255, 0.15);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            color: white;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            white-space: nowrap;
+        }
+        .new-chat-btn:hover { background-color: rgba(255, 255, 255, 0.3); }
+
+        /* --- CHAT AREA --- */
+        #chat-container {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+            background-color: var(--secondary-color);
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+        #chat-container::-webkit-scrollbar { width: 8px; }
+        #chat-container::-webkit-scrollbar-thumb { background-color: #ccc; border-radius: 4px; }
+
+        .message {
+            max-width: 80%;
+            padding: 14px 18px;
+            border-radius: 12px;
+            font-size: 0.95rem;
+            line-height: 1.6;
+            position: relative;
+            word-wrap: break-word;
+        }
+        
+        .message ul, .message ol { margin: 6px 0 6px 24px; }
+        .message li { margin-bottom: 4px; }
+        .message strong { font-weight: 600; color: var(--primary-color); }
+
+        .user-message {
+            align-self: flex-end;
+            background-color: var(--user-msg-bg);
+            color: #ffffff;
+            border-bottom-right-radius: 2px;
+        }
+        .bot-message {
+            align-self: flex-start;
+            background-color: var(--bot-msg-bg);
+            color: var(--text-dark);
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+            border-bottom-left-radius: 2px;
+        }
+
+        /* --- INPUT AREA --- */
+        .input-area {
+            padding: 20px;
+            background: white;
+            border-top: 1px solid #eee;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        #userInput {
+            flex: 1; padding: 15px;
+            border: 1px solid #ddd; border-radius: 25px;
+            font-size: 1rem; outline: none;
+        }
+        #userInput:focus { border-color: var(--primary-color); }
+        .send-btn {
+            background-color: var(--primary-color); color: white; border: none;
+            padding: 15px 25px; border-radius: 25px; font-weight: 600;
+            cursor: pointer; transition: background 0.3s;
+        }
+        .send-btn:hover { opacity: 0.9; }
+
+        /* --- MODAL (DOWNLOADS) --- */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.5);
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-box {
+            background-color: white;
+            width: 90%;
+            max-width: 500px;
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.2);
+            display: flex;
+            flex-direction: column;
+            max-height: 80vh;
+            overflow: hidden;
+            animation: fadeIn 0.2s ease-out;
+        }
+
+        .modal-header {
+            padding: 20px;
+            border-bottom: 1px solid #eee;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background-color: var(--primary-color);
+            color: white;
+        }
+
+        .modal-body {
+            padding: 20px;
+            overflow-y: auto;
+        }
+
+        .download-category {
+            font-weight: 600;
+            margin-top: 15px;
+            margin-bottom: 8px;
+            color: var(--primary-color);
+            text-transform: uppercase;
+            font-size: 0.8rem;
+            letter-spacing: 0.5px;
+        }
+
+        .download-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px;
+            border-radius: 6px;
+            background-color: #f8f9fa;
+            margin-bottom: 6px;
+            transition: background 0.2s;
+            text-decoration: none;
+            color: #333;
+        }
+
+        .download-item:hover {
+            background-color: #eee;
+        }
+
+        .download-icon {
+            width: 20px;
+            height: 20px;
+            stroke: var(--primary-color);
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* --- EXTRAS --- */
+        .feedback-container { display: flex; gap: 10px; margin-top: 8px; padding-top: 8px; border-top: 1px solid rgba(0,0,0,0.05); justify-content: space-between; }
+        .feedback-btn { background: none; border: none; cursor: pointer; opacity: 0.4; padding: 4px; border-radius: 4px; }
+        .feedback-btn:hover { opacity: 1; background-color: rgba(0,0,0,0.05); }
+        .feedback-btn.active.up { color: #4caf50; opacity: 1; }
+        .feedback-btn.active.down { color: #f44336; opacity: 1; }
+        .feedback-btn svg { width: 18px; height: 18px; fill: currentColor; }
+
+        .copy-btn {
+            position: absolute; top: 5px; right: 5px;
+            background-color: rgba(255, 255, 255, 0.9);
+            border: 1px solid #ccc; border-radius: 4px;
+            padding: 4px 8px; font-size: 0.75rem; color: #555;
+            cursor: pointer; opacity: 0; pointer-events: none; transition: opacity 0.2s;
+        }
+        .bot-message:hover .copy-btn { opacity: 1; pointer-events: auto; }
+
+        .source-citation a { color: var(--primary-color); text-decoration: none; font-weight: 600; }
+        .source-citation a:hover { text-decoration: underline; }
+
+        .typing-indicator { display: flex; gap: 5px; padding: 5px 10px; }
+        .dot { width: 8px; height: 8px; background: #bbb; border-radius: 50%; animation: bounce 1.4s infinite ease-in-out both; }
+        .dot:nth-child(1) { animation-delay: -0.32s; }
+        .dot:nth-child(2) { animation-delay: -0.16s; }
+        @keyframes bounce { 0%, 80%, 100% { transform: scale(0); } 40% { transform: scale(1); } }
+
+        /* Overlay for mobile */
+        .overlay {
+            display: none;
+            position: fixed; 
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(0,0,0,0.5); z-index: 90;
+        }
+        
+        /* --- MOBILE RESPONSIVENESS --- */
+        @media (max-width: 768px) {
+            body { display: block; background-color: #fff; }
+
+            .sidebar {
+                position: fixed; /* Fixed on mobile to sit on top */
+                top: 0; bottom: 0; left: 0;
+                margin-left: 0; /* Reset margin logic */
+                transform: translateX(-100%); /* Hide via transform */
+                width: 85%; max-width: 320px;
+                box-shadow: 2px 0 10px rgba(0,0,0,0.2);
+            }
+            .sidebar.open { transform: translateX(0); }
+
+            .sidebar.open ~ .overlay { display: block; }
+
+            .content-wrapper { display: block; height: 100vh; width: 100%; }
+            
+            .app-layout {
+                width: 100%; height: 100dvh; max-width: 100%;
+                margin: 0; border-radius: 0; box-shadow: none;
+            }
+        }
+    </style>
+    
+    <script>
+    window.MathJax = {
+        tex: { inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [['$$', '$$'], ['\\[', '\\]']], processEscapes: true },
+        svg: { fontCache: 'global' }
+    };
+    </script>
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+</head>
+<body>
+
+    <aside class="sidebar" id="sidebar">
+        <div class="sidebar-header">
+            <h3>Select Sources</h3>
+            <button onclick="toggleSidebar()" style="background:none; border:none; color:white; font-size:1.5rem; cursor:pointer;">&times;</button>
+        </div>
+        
+        <div class="sidebar-content">
+            <div style="margin-bottom: 20px;">
+                <label class="file-item" style="font-weight: 600;">
+                    <input type="checkbox" id="selectAll" onchange="toggleSelectAll(this)"> Select All Files
+                </label>
+            </div>
+            <div id="sourcesList"></div>
+        </div>
+
+        <div class="sidebar-footer">
+            <button class="sidebar-download-btn" onclick="openDownloadModal()">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+                Download Files
+            </button>
+        </div>
+    </aside>
+
+    <div class="overlay" onclick="toggleSidebar()"></div>
+
+    <div class="content-wrapper">
+        <div id="downloadModal" class="modal-overlay" onclick="closeDownloadModal(event)">
+            <div class="modal-box" onclick="event.stopPropagation()">
+                <div class="modal-header">
+                    <h3>Download Files</h3>
+                    <button onclick="closeDownloadModal()" style="background:none; border:none; color:white; font-size:1.5rem; cursor:pointer;">&times;</button>
+                </div>
+                <div class="modal-body" id="downloadList">
+                    <p style="color:#666; text-align:center;">Loading files...</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="app-layout">
+            <main class="main-content">
+                <div class="header">
+                    <button class="toggle-btn" onclick="toggleSidebar()">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
+                        Sources
+                    </button>
+
+                    <div style="height: 25px; width: 1px; background-color: rgba(255,255,255,0.3); margin: 0 5px;"></div>
+
+                    <a href="{{ config.COMPANY_LINK }}" target="_blank"> 
+                        <img src="{{ url_for('static', filename=config.COMPANY_LOGO_FILENAME) }}" alt="Logo" class="header-logo">
+                    </a>
+                    
+                    <h1>{{ config.PRODUCT_NAME }}</h1>
+                                
+                    <div class="actions-container">
+                        <button class="new-chat-btn" onclick="startNewChat()">New Chat</button>
+                    </div>
+                </div>
+                
+                <div id="chat-container"></div>
+
+                <div class="input-area">
+                    <input type="text" id="userInput" placeholder="Type your query here..." onkeydown="handleEnter(event)">
+                    <button class="send-btn" onclick="sendMessage()">Send</button>
+                </div>
+            </main>
+        </div>
+        </main>
+        </div> 
+<div style="position: absolute; bottom: 0; left: 0; width: 100%; height: 5vh; display: flex; justify-content: center; align-items: center; gap: 8px; opacity: 0.5; transition: opacity 0.2s;" 
+             onmouseover="this.style.opacity='1'" 
+             onmouseout="this.style.opacity='0.5'">
+            
+            <span style="font-size: 0.75rem; color: #666; font-weight: 500;">Powered by</span>
+            
+            <a href="{{ config.AI_LINK }}" target="_blank" style="display: flex; align-items: center;">
+                <img src="{{ url_for('static', filename=config.AI_LOGO_FILENAME) }}" 
+                     alt="AI Logo" 
+                     style="height: 20px; width: auto; filter: grayscale(100%); transition: filter 0.2s;"
+                     onmouseover="this.style.filter='grayscale(0%)'"
+                     onmouseout="this.style.filter='grayscale(100%)'">
+            </a>
+        </div>
+     </div> 
+</div>
+
+    <script>
+        const initialGreeting = "Hello. Select specific documents from the sidebar or ask a question across all files.";
+        let conversationHistory = []; 
+
+        function handleEnter(event) { if (event.key === 'Enter') sendMessage(); }
+        
+        // --- SIDEBAR LOGIC ---
+        function toggleSidebar() {
+            document.getElementById('sidebar').classList.toggle('open');
+        }
+
+        // --- GLOBAL SELECT ALL ---
+        function toggleSelectAll(mainCheckbox) {
+            const checkboxes = document.querySelectorAll('.source-checkbox');
+            checkboxes.forEach(cb => cb.checked = mainCheckbox.checked);
+            
+            const groupCheckboxes = document.querySelectorAll('.category-checkbox');
+            groupCheckboxes.forEach(cb => cb.checked = mainCheckbox.checked);
+        }
+
+        // --- CATEGORY LEVEL TOGGLES ---
+        function toggleFolderVisibility(headerElement) {
+            const container = headerElement.nextElementSibling;
+            const arrow = headerElement.querySelector('.arrow-icon');
+            
+            container.classList.toggle('hidden');
+            arrow.classList.toggle('collapsed');
+        }
+
+        function toggleCategoryGroup(catCheckbox) {
+            const groupDiv = catCheckbox.closest('.category-group');
+            const fileCheckboxes = groupDiv.querySelectorAll('.source-checkbox');
+            fileCheckboxes.forEach(cb => cb.checked = catCheckbox.checked);
+            updateGlobalSelectAllState();
+        }
+
+        function updateParentCheckboxes(fileCheckbox) {
+            const groupDiv = fileCheckbox.closest('.category-group');
+            const groupCb = groupDiv.querySelector('.category-checkbox');
+            const groupFiles = groupDiv.querySelectorAll('.source-checkbox');
+            const allChecked = Array.from(groupFiles).every(cb => cb.checked);
+            groupCb.checked = allChecked;
+            updateGlobalSelectAllState();
+        }
+
+        function updateGlobalSelectAllState() {
+            const allFiles = document.querySelectorAll('.source-checkbox');
+            const globalCb = document.getElementById('selectAll');
+            globalCb.checked = Array.from(allFiles).every(cb => cb.checked);
+        }
+
+        // --- DOWNLOAD MODAL LOGIC ---
+        function openDownloadModal() {
+            document.getElementById('downloadModal').style.display = 'flex';
+        }
+
+        function closeDownloadModal(event) {
+            if (event && event.target !== document.getElementById('downloadModal') && event.target.tagName !== 'BUTTON') return;
+            document.getElementById('downloadModal').style.display = 'none';
+        }
+
+        function renderDownloadList(sources) {
+            const container = document.getElementById('downloadList');
+            container.innerHTML = '';
+
+            for (const [category, files] of Object.entries(sources)) {
+                // Category Header
+                const catHeader = document.createElement('div');
+                catHeader.classList.add('download-category');
+                catHeader.innerText = category;
+                container.appendChild(catHeader);
+
+                // File Links
+                files.forEach(file => {
+                    const link = document.createElement('a');
+                    link.href = `/pdfs/${encodeURIComponent(file)}`;
+                    link.classList.add('download-item');
+                    link.setAttribute('download', ''); // Triggers download behavior
+                    link.target = "_blank";
+                    link.innerHTML = `
+                        <span>${file}</span>
+                        <svg class="download-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+                    `;
+                    container.appendChild(link);
+                });
+            }
+        }
+
+        // --- LOAD SOURCES ---
+        window.onload = async function() {
+        if (window.innerWidth > 768) {
+            document.getElementById('sidebar').classList.add('open');
+            }
+            startNewChat();
+            try {
+                const response = await fetch('/sources');
+                const sources = await response.json(); 
+                
+                // Populate Sidebar
+                const container = document.getElementById('sourcesList');
+                container.innerHTML = '';
+
+                for (const [category, files] of Object.entries(sources)) {
+                    const catDiv = document.createElement('div');
+                    catDiv.classList.add('category-group');
+                    
+                    const header = document.createElement('div');
+                    header.classList.add('category-header');
+                    header.onclick = (e) => {
+                        if (e.target.type !== 'checkbox') toggleFolderVisibility(header);
+                    };
+
+                    const catCb = document.createElement('input');
+                    catCb.type = 'checkbox';
+                    catCb.classList.add('category-checkbox');
+                    catCb.checked = true;
+                    catCb.onchange = () => toggleCategoryGroup(catCb);
+                    
+                    const catTitle = document.createElement('span');
+                    catTitle.classList.add('category-title');
+                    catTitle.innerText = category;
+                    
+                    const arrow = document.createElement('span');
+                    arrow.classList.add('arrow-icon', 'collapsed');
+                    arrow.innerText = '▼';
+
+                    header.appendChild(catCb);
+                    header.appendChild(catTitle);
+                    header.appendChild(arrow);
+                    catDiv.appendChild(header);
+
+                    const filesContainer = document.createElement('div');
+                    filesContainer.classList.add('file-list-container', 'hidden');
+                    
+                    files.forEach(file => {
+                        const label = document.createElement('label');
+                        label.classList.add('file-item');
+                        
+                        const fileCb = document.createElement('input');
+                        fileCb.type = 'checkbox';
+                        fileCb.className = 'source-checkbox';
+                        fileCb.value = file;
+                        fileCb.checked = true;
+                        fileCb.onchange = () => updateParentCheckboxes(fileCb);
+
+                        const span = document.createElement('span');
+                        span.innerText = file;
+                        span.title = file;
+
+                        label.appendChild(fileCb);
+                        label.appendChild(span);
+                        filesContainer.appendChild(label);
+                    });
+                    
+                    catDiv.appendChild(filesContainer);
+                    container.appendChild(catDiv);
+                }
+                document.getElementById('selectAll').checked = true;
+
+                // Populate Download Modal (New)
+                renderDownloadList(sources);
+
+            } catch (error) {
+                console.error("Failed to load sources:", error);
+            }
+        };
+
+        function startNewChat() {
+            const container = document.getElementById('chat-container');
+            container.innerHTML = '';
+            conversationHistory = []; 
+            const messageDiv = document.createElement('div');
+            messageDiv.classList.add('message', 'bot-message');
+            messageDiv.innerHTML = formatText(initialGreeting) + getCopyButtonHTML();
+            container.appendChild(messageDiv);
+        }
+                async function sendMessage() {
+            const inputField = document.getElementById('userInput');
+            const message = inputField.value.trim();
+
+            if (!message) return;
+
+            const checkboxes = document.querySelectorAll('.source-checkbox:checked');
+            const allCheckboxes = document.querySelectorAll('.source-checkbox');
+            let selectedSources = [];
+            
+            if (checkboxes.length === allCheckboxes.length) {
+                selectedSources = ["All"]; 
+            } else {
+                selectedSources = Array.from(checkboxes).map(cb => cb.value);
+            }
+
+
+
+            addMessageToChat(message, 'user');
+            conversationHistory.push({ role: "user", content: message });
+            inputField.value = '';
+            
+            const botBubbleId = addTypingIndicator();
+
+            try {
+                const response = await fetch('/chat', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({ 
+                        history: conversationHistory, 
+                        sources: selectedSources
+                    })
+                });
+
+                const data = await response.json();
+                
+                const botBubble = document.getElementById(botBubbleId);
+                botBubble.remove(); 
+
+                addMessageToChat(data.response, 'assistant', data.id, data.source, data.page);
+                conversationHistory.push({ role: "assistant", content: data.response });
+
+            } catch (error) {
+                console.error("Error:", error);
+                const botBubble = document.getElementById(botBubbleId);
+                botBubble.innerHTML = "System Error.";
+            }
+        }
+        async function submitFeedback(interactionId, rating, btnElement) {
+            // 1. Visual Feedback: Toggle active class
+            const parentDiv = btnElement.parentElement;
+            const buttons = parentDiv.querySelectorAll('.feedback-btn');
+            
+            // Reset both buttons
+            buttons.forEach(btn => btn.classList.remove('active'));
+            
+            // Activate the clicked one
+            btnElement.classList.add('active');
+
+            // 2. Send to Backend
+            try {
+                const response = await fetch('/feedback', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ 
+                        interaction_id: interactionId, 
+                        rating: rating 
+                    })
+                });
+                console.log(`Feedback '${rating}' submitted for ${interactionId}`);
+            } catch (error) {
+                console.error("Error submitting feedback:", error);
+            }
+        }
+
+        function addMessageToChat(text, sender, interactionId = null, source = null, page = null) {
+            const container = document.getElementById('chat-container');
+            const messageDiv = document.createElement('div');
+            messageDiv.classList.add('message', sender === 'user' ? 'user-message' : 'bot-message');
+            
+            let content = formatText(text);
+            
+            if(sender !== 'user') {
+                content += getCopyButtonHTML();
+                if (interactionId || source) {
+                    content += getFeedbackHTML(interactionId, source, page);
+                }
+            }
+
+            messageDiv.innerHTML = content;
+            container.appendChild(messageDiv);
+            if (window.MathJax) window.MathJax.typesetPromise([messageDiv]).catch((err) => console.log(err));
+            scrollToBottom();
+        }
+
+        function getFeedbackHTML(id, source, page) {
+            let sourceHTML = '<span></span>'; // Empty span ensures buttons stay right if no source exists
+            
+            if (source) {
+                const linkUrl = page ? `/pdfs/${encodeURIComponent(source)}#page=${page}` : `/pdfs/${encodeURIComponent(source)}`;
+                const linkText = page ? `${source} (Page ${page})` : source;
+                sourceHTML = `<span style="font-size: 0.8rem; color: #666;">Source: <a href="${linkUrl}" target="_blank">${linkText}</a></span>`;
+            }
+
+            // SVG Icons for Thumbs Up and Down
+            const thumbUpIcon = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 9V5a3 3 0 0 0-3-3l-4 9v11h11.28a2 2 0 0 0 2-1.7l1.38-9a2 2 0 0 0-2-2.3zM7 22H4a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2h3"></path></svg>`;
+            const thumbDownIcon = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 15v4a3 3 0 0 0 3 3l4-9V2H5.72a2 2 0 0 0-2 1.7l-1.38 9a2 2 0 0 0 2 2.3zm7-13h2.67A2.31 2.31 0 0 1 22 4v7a2.31 2.31 0 0 1-2.33 2H17"></path></svg>`;
+
+            return `
+            <div class="feedback-container">
+                ${sourceHTML}
+                <div style="display: flex; gap: 8px;">
+                    <button class="feedback-btn up" onclick="submitFeedback('${id}', 'up', this)" title="Helpful">
+                        ${thumbUpIcon}
+                    </button>
+                    <button class="feedback-btn down" onclick="submitFeedback('${id}', 'down', this)" title="Not Helpful">
+                        ${thumbDownIcon}
+                    </button>
+                </div>
+            </div>`; 
+        }
+        
+        function formatText(text) { return marked.parse(text); }
+        function getCopyButtonHTML() { return `<button class="copy-btn" onclick="copyToClipboard(this)">Copy</button>`; }
+        function addTypingIndicator() {
+            const container = document.getElementById('chat-container');
+            const id = 'msg-' + Date.now();
+            const div = document.createElement('div');
+            div.id = id; div.classList.add('message', 'bot-message');
+            div.innerHTML = `<div class="typing-indicator"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div>`;
+            container.appendChild(div);
+            scrollToBottom();
+            return id;
+        }
+        function scrollToBottom() { document.getElementById('chat-container').scrollTop = document.getElementById('chat-container').scrollHeight; }
+        function copyToClipboard(btn) { 
+             navigator.clipboard.writeText(btn.parentElement.innerText.replace("Copy", "").trim());
+             btn.innerText = "Copied!"; setTimeout(() => btn.innerText = "Copy", 2000);
+        }
+    </script>
+</body>
+</html>

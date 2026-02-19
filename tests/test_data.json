@@ -1,0 +1,102 @@
+[
+  {
+    "question": "What are the normal working hours for the church?",
+    "expected_answer": "Monday through Friday, 9 am to 5 pm.",
+    "required_source": "Renaissance Church Employee Handbook 2025 - Revised_ December 4 2025.pdf"
+  },
+  {
+    "question": "When are employees paid?",
+    "expected_answer": "Employees are paid semi-monthly on the 15th and the last day of each month.",
+    "required_source": "Renaissance Church Employee Handbook 2025 - Revised_ December 4 2025.pdf"
+  },
+  {
+    "question": "How long is the introductory probationary period?",
+    "expected_answer": "The first 90 days of employment.",
+    "required_source": "Renaissance Church Employee Handbook 2025 - Revised_ December 4 2025.pdf"
+  },
+  {
+    "question": "How much bereavement leave is provided for the death of an immediate family member?",
+    "expected_answer": "Up to 5 paid days.",
+    "required_source": "Renaissance Church Employee Handbook 2025 - Revised_ December 4 2025.pdf"
+  },
+  {
+    "question": "Who counts as immediate family for bereavement leave?",
+    "expected_answer": "Parents, spouses, children, siblings, grandparents, and grandchildren.",
+    "required_source": "Renaissance Church Employee Handbook 2025 - Revised_ December 4 2025.pdf"
+  },
+  {
+    "question": "What is the overtime pay rate for non-exempt employees?",
+    "expected_answer": "Time-and-a-half (1.5 times the regular hourly rate) for all hours worked over 40 in a workweek.",
+    "required_source": "Renaissance Church Employee Handbook 2025 - Revised_ December 4 2025.pdf"
+  },
+  {
+    "question": "What is the deadline for submitting expense reimbursement requests?",
+    "expected_answer": "Within 30 days of incurring the expense.",
+    "required_source": "Renaissance Church Employee Handbook 2025 - Revised_ December 4 2025.pdf"
+  },
+  {
+    "question": "Does the church contribute to the 403(b) retirement plan?",
+    "expected_answer": "Yes, for full-time employees after one year of service, the church contributes 5% of salary.",
+    "required_source": "Renaissance Church Employee Handbook 2025 - Revised_ December 4 2025.pdf"
+  },
+  {
+    "question": "How much paid parental leave is offered?",
+    "expected_answer": "Four weeks (20 work days) of paid parental leave.",
+    "required_source": "Renaissance Church Employee Handbook 2025 - Revised_ December 4 2025.pdf"
+  },
+  {
+    "question": "What is the timeframe for using paid parental leave?",
+    "expected_answer": "It must be used within the first six months of the child's birth or placement.",
+    "required_source": "Renaissance Church Employee Handbook 2025 - Revised_ December 4 2025.pdf"
+  },
+  {
+    "question": "How much PTO does a full-time employee get after 1 year of service?",
+    "expected_answer": "120 hours.",
+    "required_source": "Renaissance Church Employee Handbook 2025 - Revised_ December 4 2025.pdf"
+  },
+  {
+    "question": "Is jury duty paid?",
+    "expected_answer": "Yes, full-time and part-time employees are granted paid time off for jury duty.",
+    "required_source": "Renaissance Church Employee Handbook 2025 - Revised_ December 4 2025.pdf"
+  },
+  {
+    "question": "How often can an employee upgrade their church-issued laptop?",
+    "expected_answer": "Every three years.",
+    "required_source": "Renaissance Church Employee Handbook 2025 - Revised_ December 4 2025.pdf"
+  },
+  {
+    "question": "How often can an employee upgrade their church-issued mobile phone?",
+    "expected_answer": "Every two years.",
+    "required_source": "Renaissance Church Employee Handbook 2025 - Revised_ December 4 2025.pdf"
+  },
+  {
+    "question": "Who is eligible for a sabbatical?",
+    "expected_answer": "Pastoral staff who have served for at least seven years.",
+    "required_source": "Renaissance Church Employee Handbook 2025 - Revised_ December 4 2025.pdf"
+  },
+  {
+    "question": "How much notice is requested for resignation?",
+    "expected_answer": "A minimum of two weeks' notice in writing.",
+    "required_source": "Renaissance Church Employee Handbook 2025 - Revised_ December 4 2025.pdf"
+  },
+  {
+    "question": "What is the policy on smoking?",
+    "expected_answer": "It is a smoke-free workplace. Smoking (including e-cigarettes) is not permitted on church property or leased spaces.",
+    "required_source": "Renaissance Church Employee Handbook 2025 - Revised_ December 4 2025.pdf"
+  },
+  {
+    "question": "What is the policy for sick time?",
+    "expected_answer": "The church offers an unlimited sick time policy for recovery or family care, requiring supervisor notification before the workday begins.",
+    "required_source": "Renaissance Church Employee Handbook 2025 - Revised_ December 4 2025.pdf"
+  },
+  {
+    "question": "When are W2 forms issued?",
+    "expected_answer": "By January 31 of the following year.",
+    "required_source": "Renaissance Church Employee Handbook 2025 - Revised_ December 4 2025.pdf"
+  },
+  {
+    "question": "What holidays are paid holidays?",
+    "expected_answer": "New Year's Day, Easter Monday, Memorial Day, Independence Day (July 4), Labor Day, Thanksgiving Day, and Christmas Day.",
+    "required_source": "Renaissance Church Employee Handbook 2025 - Revised_ December 4 2025.pdf"
+  }
+]
