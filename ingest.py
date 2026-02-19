@@ -10,7 +10,7 @@ from dotenv import load_dotenv
 load_dotenv()
 OPENAI_API_KEY = os.getenv("OPENAI_API_KEY")
 PINECONE_API_KEY = os.getenv("PINECONE_API_KEY")
-PINECONE_INDEX_NAME = "romulus-renchurch-employee"
+PINECONE_INDEX_NAME = "romulus-navy"
 
 # --- CONFIGURATION ---
 PDF_FOLDER = 'pdfs'
