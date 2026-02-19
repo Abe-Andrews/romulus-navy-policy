@@ -10,7 +10,7 @@ class ClientConfig:
 
     # --- IMAGES (Must be inside the 'static' folder) ---
     # The main company logo (e.g., the dealership or client)
-    COMPANY_LOGO_FILENAME = "rommy_black.png"
+    COMPANY_LOGO_FILENAME = "white_romulus_ai_logo.png"
     # The URL the company logo links to
     COMPANY_LINK = "https://www.linkedin.com/in/abraham-andrews-464352174/"
 

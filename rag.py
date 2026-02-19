@@ -27,7 +27,7 @@ app = Flask(__name__)
 # --- CONFIGURATION ---
 app.secret_key = os.getenv("FLASK_SECRET_KEY", "dev_key_fallback")
 SITE_PASSWORD = os.getenv("SITE_PASSWORD")
-DATABASE_URL = os.getenv("DATABASE_URL") # This comes from Render
+DATABASE_URL = os.getenv("DATABASE_URL")
 
 co = cohere.Client(api_key=os.getenv("COHERE_API_KEY"))
 API_KEY = os.getenv("API_KEY")
@@ -39,7 +39,7 @@ pc = Pinecone(api_key=PINECONE_API_KEY)
 index = pc.Index(PINECONE_INDEX_NAME)
 
 PDF_FOLDER = 'pdfs'
-INTERNAL_FOLDER = 'internal_docs' # <--- ADD THIS
+INTERNAL_FOLDER = 'internal_docs' 
 
 # INITIALIZE LIMITER
 limiter = Limiter(

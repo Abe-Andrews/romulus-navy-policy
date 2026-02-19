@@ -17,15 +17,38 @@ PDF_FOLDER = 'pdfs'
 INTERNAL_FOLDER = 'internal_docs' # <--- NEW CONFIG
 CHUNK_SIZE = 1000
 CHUNK_OVERLAP = 200
-MAX_WORKERS = 10  # Number of parallel threads for OpenAI calls
+MAX_WORKERS = 2  # Number of parallel threads for OpenAI calls
 
 # Initialize Client
 client = OpenAI(api_key=OPENAI_API_KEY)
 
+def call_openai_with_backoff(func, *args, **kwargs):
+    """
+    Wrapper to handle OpenAI 429 Rate Limit errors with exponential backoff.
+    """
+    max_retries = 6
+    base_delay = 2  # Start with 2 seconds
+    
+    for attempt in range(max_retries):
+        try:
+            return func(*args, **kwargs)
+        except Exception as e:
+            error_msg = str(e)
+            # Check for Rate Limit (429)
+            if "429" in error_msg:
+                sleep_time = base_delay * (2 ** attempt) # 2s, 4s, 8s, 16s...
+                print(f"  [429 Rate Limit] Retrying in {sleep_time}s...")
+                time.sleep(sleep_time)
+            else:
+                # If it's not a rate limit (e.g., auth error), raise it immediately
+                raise e
+    
+    print("  Error: Max retries exceeded for OpenAI API.")
+    return None
+
 def generate_document_summary(document_text):
     """
-    Generates a high-level summary of the document once, 
-    to be used as context for all chunks.
+    Generates a high-level summary of the document with Retry Logic.
     """
     # Truncate to avoid token limits just for the summary generation
     truncated_text = document_text[:50000] 
@@ -40,16 +63,66 @@ def generate_document_summary(document_text):
     """
     
     try:
-        response = client.chat.completions.create(
+        response = call_openai_with_backoff(
+            client.chat.completions.create,
             model="gpt-4o-mini", 
             messages=[{"role": "user", "content": prompt}],
             temperature=0.0,
             max_tokens=200
         )
-        return response.choices[0].message.content.strip()
+        
+        if response:
+            return response.choices[0].message.content.strip()
+        else:
+            return "General document context."
+            
     except Exception as e:
         print(f"  Error generating document summary: {e}")
         return "General document context."
+
+def generate_chunk_context(document_summary, chunk_content):
+    prompt = f"""
+    <document_summary>
+    {document_summary}
+    </document_summary>
+    Here is a chunk of text from that document:
+    <chunk>
+    {chunk_content}
+    </chunk>
+    Based on the document summary above, provide a short, succinct context to situate this chunk. 
+    Answer only with the succinct context and nothing else.
+    """
+    
+    try:
+        response = call_openai_with_backoff(
+            client.chat.completions.create,
+            model="gpt-4o-mini", 
+            messages=[{"role": "user", "content": prompt}],
+            temperature=0.0,
+            max_tokens=100
+        )
+        
+        if response:
+            return response.choices[0].message.content.strip()
+        
+    except Exception as e:
+        print(f"  Failed to generate context for chunk: {e}")
+        
+    return ""
+
+def get_embedding(text):
+    text = text.replace("\n", " ")
+    try:
+        response = call_openai_with_backoff(
+            client.embeddings.create,
+            input=[text], 
+            model="text-embedding-3-small"
+        )
+        if response:
+            return response.data[0].embedding
+    except Exception as e:
+        print(f"  Embedding failed: {e}")
+    return []
 
 def find_nearest_whitespace(text, index, direction="forward"):
     """
@@ -82,49 +155,6 @@ def find_nearest_whitespace(text, index, direction="forward"):
         if offset > 50: 
             return index # Give up and slice blindly
 
-def get_embedding(text):
-    text = text.replace("\n", " ")
-    # Simple retry logic for embedding
-    for _ in range(3):
-        try:
-            return client.embeddings.create(input=[text], model="text-embedding-3-small").data[0].embedding
-        except Exception as e:
-            time.sleep(1)
-    return []
-
-def generate_chunk_context(document_summary, chunk_content):
-    prompt = f"""
-    <document_summary>
-    {document_summary}
-    </document_summary>
-    Here is a chunk of text from that document:
-    <chunk>
-    {chunk_content}
-    </chunk>
-    Based on the document summary above, provide a short, succinct context to situate this chunk. 
-    Answer only with the succinct context and nothing else.
-    """
-    
-    # Retry logic for rate limits
-    max_retries = 3
-    base_delay = 1
-    
-    for attempt in range(max_retries):
-        try:
-            response = client.chat.completions.create(
-                model="gpt-4o-mini", 
-                messages=[{"role": "user", "content": prompt}],
-                temperature=0.0,
-                max_tokens=100
-            )
-            return response.choices[0].message.content.strip()
-        
-        except Exception as e:
-            if "429" in str(e):
-                time.sleep(base_delay * (2 ** attempt))
-            else:
-                return ""
-    return ""
 
 def process_single_chunk(chunk_data, doc_summary):
     """
